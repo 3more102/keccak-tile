@@ -2,7 +2,7 @@
 
 A Keccak-f[1600] permutation core — the sponge permutation behind SHA3/SHAKE (FIPS 202) and reused throughout ML-KEM/Kyber (FIPS 203) and ML-DSA/Dilithium (FIPS 204) for hashing, expansion, and sampling — designed, verified, and carried through physical implementation toward a real [Tiny Tapeout](https://tinytapeout.com/) silicon submission.
 
-**Status: early build.** Golden model done and validated against official reference vectors. RTL and hardware verification are not done yet — this README will be updated as each stage lands, and nothing here should be read as a finished claim until it has a passing check behind it.
+**Status: early build.** The golden model and the flat-port permutation RTL have been checked against XKCP vectors. The planned byte-serial interface and physical hardware validation are still pending.
 
 ## Why this exists
 
@@ -45,6 +45,15 @@ check while silently disagreeing with the spec. See
 [`docs/VECTOR_FORMAT.md`](docs/VECTOR_FORMAT.md) for how the vector file's
 state-grid layout was determined empirically rather than assumed, for
 exactly that reason.
+
+## Flat-port RTL regression
+
+Run `bash scripts/test_core.sh` with Python 3 and Icarus Verilog on PATH.
+The test checks all 1,600 output bits after each round for two chained XKCP
+examples and one repeated example (72 round states in total). It also checks
+the 24-round busy/done timing and that a one-cycle START or LOAD is accepted
+on the very next rising edge after completion. No checksum-only comparison,
+byte-serial interface, or physical hardware is involved.
 
 ## Documentation
 

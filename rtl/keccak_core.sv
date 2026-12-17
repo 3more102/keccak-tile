@@ -5,6 +5,8 @@
 // the register + round datapath, which dominate the estimate, before
 // committing to the byte-serial bus's extra control logic.
 //
+// When busy is low, the next rising edge accepts a command (load wins
+// if both commands are asserted). Done pulses on the final round edge.
 // State is kept as a flat 1600-bit packed vector throughout, not an
 // unpacked array, to match keccak_round's ports (see that file's header
 // comment for why: Yosys's native SV frontend rejects unpacked-array ports).
@@ -31,7 +33,7 @@ module keccak_core (
       .state_out (round_out)
   );
 
-  typedef enum logic [1:0] {ST_IDLE, ST_RUN, ST_DONE} state_e;
+  typedef enum logic [1:0] {ST_IDLE, ST_RUN} state_e;
   state_e fsm_state;
 
   assign state_out_flat = state;
@@ -58,15 +60,12 @@ module keccak_core (
         ST_RUN: begin
           state <= round_out;
           if (round_idx == 5'd23) begin
-            fsm_state <= ST_DONE;
+            fsm_state <= ST_IDLE;
             busy      <= 1'b0;
             done      <= 1'b1;
           end else begin
             round_idx <= round_idx + 5'd1;
           end
-        end
-        ST_DONE: begin
-          fsm_state <= ST_IDLE;
         end
         default: fsm_state <= ST_IDLE;
       endcase
